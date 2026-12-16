@@ -141,7 +141,7 @@ class JendelaInfo(tk.Toplevel):
                "kendaraan dengan satu mobil penumpang, karena tiap jenis memakai ruang "
                "jalan dan waktu hijau yang berbeda. Nilai pengalinya disebut ",
                ("emp", "b"), " (ekivalensi mobil penumpang). Nilai yang dipakai: simpang "
-               "bersinyal, pendekat terlindung (MKJI 1997 / PKJI 2023).\n\n")
+               "bersinyal, pendekat terlindung (PKJI 2023).\n\n")
         for jenis, nilai in EMP.items():
             _tulis(t, (f"    {jenis.capitalize()}", "b"), f"\t{nilai:g} SMP\n")
         _tulis(t, ("Langkah 1 \u2014 Deteksi kendaraan\n", "h"),
@@ -157,8 +157,8 @@ class JendelaInfo(tk.Toplevel):
                ("Langkah 3 \u2014 SMP satu frame\n", "h"),
                ("SMP_frame = \u03a3 emp(jenis kendaraan) untuk semua kendaraan di zona\n",
                 "rumus"),
-               ("Contoh: 4 mobil + 10 motor + 1 bus = 4\u00d71,0 + 10\u00d70,2 + 1\u00d71,3 "
-                "= 7,3 SMP\n", "kecil"),
+               ("Contoh: 4 mobil + 10 motor + 1 bus = 4\u00d71,0 + 10\u00d70,15 + 1\u00d71,3 "
+                "= 6,8 SMP\n", "kecil"),
                ("Langkah 4 \u2014 Kepadatan (masukan pengendali)\n", "h"),
                "Jumlah kendaraan di satu frame naik-turun (kendaraan tertutup, deteksi "
                "berkedip), jadi dipakai rata-rata semua deteksi dalam ",

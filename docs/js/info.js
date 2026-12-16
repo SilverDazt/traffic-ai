@@ -58,7 +58,7 @@ function tabSmp(p) {
 <p><b>SMP (Satuan Mobil Penumpang)</b> menyetarakan berbagai jenis kendaraan dengan satu mobil
 penumpang, karena tiap jenis memakai ruang jalan dan waktu hijau yang berbeda. Nilai pengalinya
 disebut <b>emp</b> (ekivalensi mobil penumpang). Nilai yang dipakai: simpang bersinyal, pendekat
-terlindung (MKJI 1997 / PKJI 2023).</p>
+terlindung (PKJI 2023).</p>
 ${dl(Object.entries(EMP).map(([j, v]) => [j[0].toUpperCase() + j.slice(1), `${g(v)} SMP`]))}
 <h3>Langkah 1 — Deteksi kendaraan</h3>
 <p>Frame terbaru dikirim ke YOLO26n. Agar kendaraan tampak lebih besar, hanya kotak pembatas zona
@@ -69,7 +69,7 @@ bila skornya ≥ ${g(p.conf)}; kelas yang dihitung: mobil, motor, bus, truk.</p>
 ${rumus("titik = ((x1 + x2) / 2 , y2)\ndihitung jika titik berada di dalam poligon zona")}
 <h3>Langkah 3 — SMP satu frame</h3>
 ${rumus("SMP_frame = Σ emp(jenis kendaraan) untuk semua kendaraan di zona")}
-${kecil("Contoh: 4 mobil + 10 motor + 1 bus = 4×1,0 + 10×0,2 + 1×1,3 = 7,3 SMP")}
+${kecil("Contoh: 4 mobil + 10 motor + 1 bus = 4×1,0 + 10×0,15 + 1×1,3 = 6,8 SMP")}
 <h3>Langkah 4 — Kepadatan (masukan pengendali)</h3>
 <p>Jumlah kendaraan di satu frame naik-turun (kendaraan tertutup, deteksi berkedip), jadi dipakai
 rata-rata semua deteksi dalam <b>jendela ${g(p.jendela)} detik</b> terakhir:</p>

@@ -7,14 +7,14 @@ IOU = 0.7
 KELAS = {2: "mobil", 3: "motor", 5: "bus", 7: "truk"}   # kelas COCO yang dihitung
 
 # Ekivalensi mobil penumpang (emp), simpang bersinyal, pendekat terlindung
-# (MKJI 1997 / PKJI 2023). Kepadatan dihitung dalam SMP.
-EMP = {"mobil": 1.0, "motor": 0.2, "bus": 1.3, "truk": 1.3}
+# (PKJI 2023; MKJI 1997 memakai motor 0,2). Kepadatan dihitung dalam SMP.
+EMP = {"mobil": 1.0, "motor": 0.15, "bus": 1.3, "truk": 1.3}
 JENIS = ("mobil", "motor", "bus", "truk")   # urutan kolom komposisi
 
 # ---- estimasi emisi (ASUMSI: kisaran umum literatur, kutip sumbernya di laporan) ----
 JENIS_BBM = {"mobil": "bensin", "motor": "bensin", "bus": "solar", "truk": "solar"}
 IDLE_L_PER_JAM = {"mobil": 0.8, "motor": 0.15, "bus": 2.5, "truk": 2.0}   # BBM saat mesin idle
-CO2_KG_PER_L = {"bensin": 2.31, "solar": 2.68}                           # faktor emisi
+CO2_KG_PER_L = {"bensin": 2.35, "solar": 2.69}                           # US EPA: 8.887 / 10.180 g per galon
 # BBM ekstra tiap berhenti = energi untuk berakselerasi lagi ke kecepatan semula:
 #   ½·m·v² / (efisiensi mesin × energi per liter). Mengabaikan gesekan, jadi konservatif.
 MASSA_KG = {"mobil": 1200, "motor": 150, "bus": 12000, "truk": 10000}

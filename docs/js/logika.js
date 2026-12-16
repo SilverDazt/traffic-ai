@@ -5,7 +5,7 @@
 
 // ---------------- konstanta ----------------
 export const KELAS = { 2: "mobil", 3: "motor", 5: "bus", 7: "truk" };   // kelas COCO
-export const EMP = { mobil: 1.0, motor: 0.2, bus: 1.3, truk: 1.3 };       // MKJI 1997 / PKJI 2023
+export const EMP = { mobil: 1.0, motor: 0.15, bus: 1.3, truk: 1.3 };      // PKJI 2023 (MKJI 1997: motor 0,2)
 export const JENIS = ["mobil", "motor", "bus", "truk"];
 export const MODE = ["Fuzzy", "Proporsional", "Fixed-time"];
 export const URUTAN_EVAL = ["Fixed-time", "Proporsional", "Fuzzy"];
@@ -19,7 +19,7 @@ export const PARAMETER_AWAL = {
 // Estimasi emisi (ASUMSI, kisaran umum literatur; kutip sumbernya di laporan)
 export const JENIS_BBM = { mobil: "bensin", motor: "bensin", bus: "solar", truk: "solar" };
 export const IDLE_L_PER_JAM = { mobil: 0.8, motor: 0.15, bus: 2.5, truk: 2.0 };
-export const CO2_KG_PER_L = { bensin: 2.31, solar: 2.68 };
+export const CO2_KG_PER_L = { bensin: 2.35, solar: 2.69 };   // US EPA: 8.887 / 10.180 g per galon
 export const MASSA_KG = { mobil: 1200, motor: 150, bus: 12000, truk: 10000 };
 export const KECEPATAN_KMJ = 40;
 export const EFISIENSI = { bensin: 0.20, solar: 0.30 };
