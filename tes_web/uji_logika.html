@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Uji logika.js vs Python</title></head>
+<body><pre id="hasil">berjalan...</pre>
+<script type="module">
+import data from "./data_uji.js";
+import * as L from "../docs/js/logika.js";
+
+const out = [];
+let maksSelisih = 0, gagal = 0;
+function cek(label, a, b) {
+  if (typeof a === "number" || typeof b === "number") {
+    const d = Math.abs(a - b) / Math.max(1, Math.abs(b));
+    maksSelisih = Math.max(maksSelisih, d);
+    if (!(d < 1e-9)) { gagal++; if (gagal < 15) out.push(`BEDA ${label}: js=${a} py=${b}`); }
+  } else if (Array.isArray(b)) {
+    if (a.length !== b.length) { gagal++; out.push(`PANJANG BEDA ${label}: ${a.length} vs ${b.length}`); return; }
+    b.forEach((x, i) => cek(`${label}[${i}]`, a[i], x));
+  } else if (b && typeof b === "object") {
+    for (const k of Object.keys(b)) cek(`${label}.${k}`, a[k], b[k]);
+  } else if (a !== b) { gagal++; out.push(`BEDA ${label}: js=${a} py=${b}`); }
+}
+
+for (const j of L.JENIS) cek(`bbm.${j}`, L.BBM_PER_BERHENTI_L[j], data.bbm[j]);
+const fz = new L.PengendaliFuzzy({ ...L.PARAMETER_AWAL, imgsz: 960 });
+for (const [a, b, g, aktif] of data.fuzzy) {
+  const [gj, aj] = fz.hitung(a, b);
+  cek(`fuzzy(${a.toFixed(2)},${b.toFixed(2)})`, gj, g);
+  cek(`aturan(${a.toFixed(2)},${b.toFixed(2)})`, aj, aktif);
+}
+for (const k of data.kasus) {
+  const h = L.evaluasi(k.seri, k.p);
+  for (const m of L.MODE) {
+    cek(`${k.nama}.${m}.metrik`, h[m][0], k.hasil[m][0]);
+    cek(`${k.nama}.${m}.jejak`, h[m][1], k.hasil[m][1]);
+  }
+  out.push(`${k.nama}: tunda gabungan ` + L.URUTAN_EVAL.map((m) =>
+    `${m} js ${h[m][0].total.tunda.toFixed(4)} / py ${k.hasil[m][0].total.tunda.toFixed(4)}`).join(" | "));
+}
+out.push(`fuzzy diuji: ${data.fuzzy.length} pasangan; kasus evaluasi: ${data.kasus.length}`);
+out.push(`selisih relatif terbesar: ${maksSelisih.toExponential(2)}`);
+out.push(gagal === 0 ? "HASIL: SEMUA COCOK" : `HASIL: ${gagal} PERBEDAAN`);
+document.getElementById("hasil").textContent = out.join("\n");
+</script></body></html>

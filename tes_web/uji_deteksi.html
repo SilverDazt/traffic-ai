@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Uji deteksi.js vs Python</title></head>
+<body><pre id="hasil">berjalan...</pre>
+<script type="module">
+import ref from "./ref_deteksi.js";
+import { Detektor } from "../docs/js/deteksi.js";
+
+const out = [];
+const tulis = () => { document.getElementById("hasil").textContent = out.join("\n"); };
+const iou = (a, b) => {
+  const iw = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), ih = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  if (iw <= 0 || ih <= 0) return 0;
+  const i = iw * ih;
+  return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i);
+};
+const NAMA = { 2: "mobil", 3: "motor", 5: "bus", 7: "truk" };
+try {
+  const img = new Image();
+  img.src = "./frame.png";
+  await img.decode();
+  const perangkat = new URLSearchParams(location.search).get("ep") || "otomatis";
+  const t0 = performance.now();
+  const det = await Detektor.buat("../docs/model/yolo26n.onnx", perangkat);
+  out.push(`backend: ${det.backend}, muat+pemanasan ${(performance.now() - t0).toFixed(0)} ms, ` +
+           `crossOriginIsolated=${self.crossOriginIsolated}`);
+  for (const s of [640, 960]) {
+    let kotak, waktu = [];
+    for (let k = 0; k < 4; k++) {
+      const a = performance.now();
+      kotak = await det.deteksi(img, null, s, 0.2);
+      waktu.push(performance.now() - a);
+    }
+    const py = ref.ref[s];
+    let cocok = 0;
+    for (const b of py) if (kotak.some((k) => k[4] === NAMA[b[4]] && iou(k, b) > 0.9)) cocok++;
+    out.push(`imgsz ${s}: js ${kotak.length} kotak, python ${py.length} kotak, cocok (IoU>0.9, kelas sama) ` +
+             `${cocok}/${py.length}; waktu ${waktu.map((w) => w.toFixed(0)).join(", ")} ms`);
+  }
+} catch (e) { out.push("GALAT: " + e.message); }
+out.push("SELESAI");
+tulis();
+</script></body></html>

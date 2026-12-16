@@ -1,0 +1,22 @@
+# lingkungan Python & cache
+venv/
+__pycache__/
+*.pyc
+
+# hasil & data lokal (tidak perlu di repo)
+results/
+runs/
+cadangan/
+zona.json
+
+# video: hanya satu contoh kecil yang ikut (GitHub menolak file > 100 MB)
+videos/*
+*.mp4
+*.avi
+*.mov
+*.mkv
+!videos/video_uji.mp4
+
+# model yang dibuat otomatis / tidak dipakai
+yolo26n_openvino_model/
+yolov8n.pt

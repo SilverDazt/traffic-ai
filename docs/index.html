@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic AI — Lampu Lalu Lintas Adaptif</title>
+<meta name="description" content="Pengendali lampu lalu lintas adaptif berbasis deteksi kendaraan YOLO26n dan logika fuzzy, berjalan langsung di browser.">
+<meta name="theme-color" content="#16181d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='1' width='14' height='30' rx='4' fill='%2316181d'/%3E%3Ccircle cx='16' cy='8' r='4' fill='%23ff2a2a'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffc400'/%3E%3Ccircle cx='16' cy='24' r='4' fill='%232ee05a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/gaya.css">
+</head>
+<body>
+<header class="atas">
+  <div class="merek"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div><h1>Traffic AI</h1><small>Lampu lalu lintas adaptif · YOLO26n + Fuzzy</small></div></div>
+  <div class="aksi">
+    <button id="b-mulai" class="utama">▶ Mulai</button>
+    <button id="b-jeda" disabled>Jeda</button>
+    <button id="b-stop" disabled>■ Berhenti</button>
+    <label class="pilih" title="Fuzzy: logika fuzzy Mamdani. Proporsional: hijau sebanding kepadatan. Fixed-time: hijau tetap (pembanding).">Metode
+      <select id="mode"><option>Fuzzy</option><option>Proporsional</option><option>Fixed-time</option></select></label>
+    <button id="b-eval" title="Bandingkan Fuzzy, Proporsional, dan Fixed-time pada rekaman kepadatan terakhir.">Evaluasi</button>
+    <button id="b-muat" title="Muat rekaman permintaan.csv (dari web atau aplikasi desktop) lalu evaluasi.">Muat rekaman…</button>
+    <button id="b-info">Info</button>
+  </div>
+  <div id="status" class="status">Siap</div>
+</header>
+
+<details id="pengaturan" class="pengaturan">
+  <summary>Pengaturan</summary>
+  <div id="isian" class="isian"></div>
+</details>
+
+<main class="arah-grid">
+  <section class="arah" data-i="0">
+    <div class="kepala">
+      <h2>Arah A</h2>
+      <div class="tombol-sumber">
+        <label class="tombol" title="Pilih file rekaman video dari perangkat.">Video<input type="file" accept="video/*" hidden></label>
+        <button class="b-kamera" title="Pakai kamera langsung (webcam / kamera HP).">Kamera</button>
+        <button class="b-zona" disabled title="Gambar area hitung di atas video. Hanya kendaraan di dalam zona yang dihitung.">Zona</button>
+      </div>
+      <span class="sumber">Belum ada video</span><span class="ket-zona"></span>
+    </div>
+    <div class="panel"></div>
+    <div class="layar"><canvas></canvas><p class="kosong">Pilih video atau kamera</p></div>
+  </section>
+  <section class="arah" data-i="1">
+    <div class="kepala">
+      <h2>Arah B</h2>
+      <div class="tombol-sumber">
+        <label class="tombol" title="Pilih file rekaman video dari perangkat.">Video<input type="file" accept="video/*" hidden></label>
+        <button class="b-kamera" title="Pakai kamera langsung (webcam / kamera HP).">Kamera</button>
+        <button class="b-zona" disabled title="Gambar area hitung di atas video. Hanya kendaraan di dalam zona yang dihitung.">Zona</button>
+      </div>
+      <span class="sumber">Belum ada video</span><span class="ket-zona"></span>
+    </div>
+    <div class="panel"></div>
+    <div class="layar"><canvas></canvas><p class="kosong">Pilih video atau kamera</p></div>
+  </section>
+</main>
+
+<section class="log-wadah">
+  <div class="log-kepala"><h2>Log</h2>
+    <div class="unduh-log">
+      <button id="b-unduh-perm" disabled>permintaan.csv</button>
+      <button id="b-unduh-fase" disabled>fase_hijau.csv</button>
+      <button id="b-zona-ekspor" title="Simpan semua zona ke file JSON.">Ekspor zona</button>
+      <label class="tombol" title="Muat zona dari file JSON (hasil ekspor, atau zona.json aplikasi desktop).">Impor zona<input id="in-zona" type="file" accept=".json,application/json" hidden></label>
+    </div></div>
+  <pre id="log" aria-live="polite"></pre>
+</section>
+<div id="video-sumber" class="tersembunyi" aria-hidden="true"></div>
+<input id="in-rekaman" type="file" accept=".csv,text/csv" hidden>
+
+<!-- dialog: kamera -->
+<dialog id="dlg-kamera" class="dlg kecil">
+  <form method="dialog">
+    <h2>Sumber kamera</h2>
+    <label>Kamera <select id="kamera-daftar"></select></label>
+    <p class="kecil">Browser akan meminta izin kamera. Di HP, pilih kamera belakang. Satu kamera
+      boleh dipakai untuk Arah A dan B sekaligus (uji coba).<br>Kamera HP juga bisa dipakai dengan
+      membuka halaman ini langsung di HP. Stream URL (DroidCam/IP Webcam) tidak bisa dibaca
+      browser karena aturan keamanan; gunakan aplikasi desktop untuk itu.</p>
+    <p id="kamera-galat" class="galat" hidden></p>
+    <div class="tombol-baris"><button value="batal">Batal</button><button id="kamera-pakai" value="pakai" class="utama">Pakai</button></div>
+  </form>
+</dialog>
+
+<!-- dialog: zona -->
+<dialog id="dlg-zona" class="dlg lebar">
+  <h2 id="zona-judul">Atur zona</h2>
+  <p class="kecil">Tarik titik kuning untuk mengubah zona. Klik/ketuk garis tepi untuk menambah titik;
+    klik kanan atau ketuk dua kali pada titik untuk menghapus. Kendaraan dihitung bila titik
+    tengah-bawah kotaknya berada di dalam zona.</p>
+  <div class="zona-kanvas"><canvas></canvas></div>
+  <div id="zona-baris-geser" class="baris"><span class="kecil">Frame latar</span><input id="zona-geser" type="range" min="0" max="1000" value="0"></div>
+  <div id="zona-baris-beku" class="baris"><label><input id="zona-beku" type="checkbox"> Bekukan gambar</label></div>
+  <div class="tombol-baris">
+    <button id="zona-reset">Reset persegi</button>
+    <button id="zona-tanpa">Tanpa zona (seluruh frame)</button>
+    <span class="isi"></span>
+    <button id="zona-batal">Batal</button>
+    <button id="zona-simpan" class="utama">Simpan zona</button>
+  </div>
+</dialog>
+
+<!-- dialog: evaluasi -->
+<dialog id="dlg-eval" class="dlg lebar">
+  <div class="dlg-kepala"><h2>Evaluasi metode pengendali</h2><button class="tutup" aria-label="Tutup">✕</button></div>
+  <div id="eval-isi"></div>
+</dialog>
+
+<!-- dialog: info -->
+<dialog id="dlg-info" class="dlg lebar">
+  <div class="dlg-kepala"><h2>Info — Traffic AI</h2><button class="tutup" aria-label="Tutup">✕</button></div>
+  <div id="info-isi"></div>
+  <p class="kecil">Angka di panduan ini memakai pengaturan yang sedang terisi.</p>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
